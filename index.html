@@ -1,0 +1,47 @@
+<script type="text/babel">
+const { useEffect, useState } = React;
+
+function App() {
+  const [categoryId, setCategoryId] = useState('');
+  const [stageId, setStageId] = useState('');
+  const [rows, setRows] = useState([]);
+
+  async function loadData() {
+    if (!categoryId || !stageId) return;
+    try {
+      const res = await fetch(`https://yourserver.com/api/policies.php?categoryId=${categoryId}&stageId=${stageId}`);
+      const data = await res.json();
+      setRows(data);
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  return (
+    <div>
+      <h1>Issued Policies</h1>
+      <input placeholder="Category ID" value={categoryId} onChange={e=>setCategoryId(e.target.value)} />
+      <input placeholder="Stage ID" value={stageId} onChange={e=>setStageId(e.target.value)} />
+      <button onClick={loadData}>Load Policies</button>
+
+      <table>
+        <thead>
+          <tr><th>Deal</th><th>Policy No</th><th>Type</th><th>Amount</th></tr>
+        </thead>
+        <tbody>
+          {rows.map(r=>(
+            <tr key={r['ID']}>
+              <td>{r['TITLE']}</td>
+              <td>{r['UF_CRM_POLICY_NO']}</td>
+              <td>{r['UF_CRM_INS_TYPE']}</td>
+              <td>{r['OPPORTUNITY']} {r['CURRENCY_ID']}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
